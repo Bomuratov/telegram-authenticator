@@ -17,17 +17,8 @@
 #         print(f'Произошла ошибка: {e}')
 #         print(f'Статус: {response.status_code}, Тело ответа: {response.text}')
 #         return None
-    
+
 # print(send_code(url="https://api.aurora-api.uz/fastapi/send_code/", user_id="998881836222", data="123456"))
-
-
-
-
-
-
-
-
-
 
 
 # # worker_processes 1;
@@ -108,6 +99,7 @@ DATABASE = {
 import psycopg2
 from config import settings
 
+
 def get_chat_id_by_phone(phone: str):
     conn = psycopg2.connect(**DATABASE)
     cur = conn.cursor()
@@ -122,4 +114,88 @@ def get_chat_id_by_phone(phone: str):
 
     return result[0] if result else None  # Возвращаем chat_id или None
 
+
 print(get_chat_id_by_phone(phone="test"))
+
+
+
+{
+    "created_by": "Умид Бомуротов",
+    "products": [
+        {
+            "id": 18,
+            "name": "Цезарь",
+            "photo": "https://new.aurora-api.uz/media/Olivia/category/%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%D1%8B/%D0%A6%D0%B5%D0%B7%D0%B0%D1%80%D1%8C_nPgQyvn.jpeg",
+            "price": 2000,
+            "discount": True,
+            "quantity": 1,
+        }
+    ],
+    "total_price": 7000,
+    "lat": "39.7470289",
+    "long": "64.4022198",
+    "user_id": 1,
+    "user_phone_number": "+998881836222",
+    "orders_chat_id": "-1002641409178",
+    "restaurant": {
+        "id": 3,
+        "name": "Olivia",
+        "photo": "https://new.aurora-api.uz/media/Olivia/logo/0889x24izl.webp",
+        "address": "Гор Газ (София)",
+        "phone": "не указан",
+        "lat": "39.763550",
+        "long": "64.430128",
+    },
+    "location": {
+        "id": 460,
+        "country_ru": "Узбекистан",
+        "country_en": "Uzbekistan",
+        "state_ru": "Бухарская область",
+        "state_en": "Bukhara Region",
+        "city_ru": "Бухара",
+        "city_en": "Bukhara",
+        "county_ru": None,
+        "county_en": None,
+        "key_zone": "UZ-BU",
+        "lat": "39.765387861294485",
+        "long": "64.43027615547182",
+        "address": "Мустакиллик улица 16",
+        "street": None,
+        "name": "Sofia Olivia adress",
+        "house": None,
+        "apartment": "",
+        "floor": "",
+        "entrance": "",
+        "comment": "",
+        "is_active": True,
+        "delivery_zone": "Bukhara",
+        "is_deliverable": True,
+        "user": 1,
+    },
+    "status": "new",
+    "destination": {"distance": "1.1 km", "duration": "4 mins"},
+    "delivery_price": 0,
+    "comment": "",
+    "order_coast": "2000",
+    "payment_type": "cash",
+    "discount_items": [
+        {
+            "id": 18,
+            "name": "Цезарь",
+            "photo": "https://new.aurora-api.uz/media/Olivia/category/%D0%A1%D0%B0%D0%BB%D0%B0%D1%82%D1%8B/%D0%A6%D0%B5%D0%B7%D0%B0%D1%80%D1%8C_nPgQyvn.jpeg",
+            "quantity": 1,
+            "price": 0,
+            "originalPrice": 2000,
+        }
+    ],
+    "courier": None,
+    "fee": 5000,
+    "preparation_time": None,
+    "check_info": None,
+    "total_profit": None,
+    "id": 1946,
+    "created_at": "2026-04-21T04:44:48.617Z",
+    "updated_at": "2026-04-21T04:44:48.617Z",
+    "payment_status": "pending",
+    "reviewStatus": "none",
+}

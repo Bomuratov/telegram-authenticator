@@ -3,7 +3,13 @@ import tempfile
 import requests
 from fastapi import APIRouter, File, Form, UploadFile, status, HTTPException, Request
 from aiogram.exceptions import TelegramBadRequest
+from bot.handlers.order_paid import handle_order_fail, handle_order_paid
+from bot.handlers.reject_order import handle_order_canceled
+from config.redis_client import save_order_message
+from schemas.fianance_failed_schema import FinanceFailPayload
 from schemas.notifications import (
+    CancelOrderDTO,
+    PaidOrderDTO,
     PayloadModel,
     AcceptOrderModel,
     Code,
@@ -13,6 +19,7 @@ from schemas.notifications import (
 )
 from bot.commands import bot
 from aiogram.types import FSInputFile, InlineKeyboardMarkup, InlineKeyboardButton
+from utils.finance_failed import create_failed_text
 from utils.review.build_captions import build_caption
 from utils.review.build_review_keyboard import build_review_keyboard
 
@@ -61,9 +68,11 @@ router = APIRouter()
 # }
 
 
-@router.post("/new-order")
+# @router.post("/new-order")
 async def new_order_notification(payload: PayloadModel, request: Request):
     source = request.headers.get("X-Source")
+    raw_body = await request.json()
+    print("RAW BODY:", raw_body)
 
     keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
@@ -81,11 +90,18 @@ async def new_order_notification(payload: PayloadModel, request: Request):
     )
 
     try:
-        await bot.send_message(
+        msg = await bot.send_message(
             chat_id=payload.orders_chat_id,
             text=create_order(payload),
             parse_mode="html",
             reply_markup=keyboard,
+        )
+        # 🔴 сохраняем связь
+        await save_order_message(
+            order_id=payload.id,
+            chat_id=payload.orders_chat_id,
+            message_id=msg.message_id,
+            text=create_order(payload)
         )
 
         return {"message": "Notify has successfully sended", "code": 2}
@@ -104,6 +120,11 @@ async def new_order_notification(payload: PayloadModel, request: Request):
             detail="Ошибка при получении orders_chat_id",
         )
 
+
+@router.post("/reject-order")
+async def reject_order(payload: CancelOrderDTO):
+    response = await handle_order_canceled(payload.order_id)
+    return response
 
 @router.post("/web/new-order")
 async def new_order_notification(payload: PayloadModel, request: Request):
@@ -167,13 +188,25 @@ async def accept_order(payload: AcceptOrderModel):
             detail="Ошибка при получении orders_chat_id",
         )
 
+@router.post("/order-paid")
+async def order_paid(dto: PaidOrderDTO):
+    await handle_order_paid(dto.order_id)
+    
+    return {"status": "ok"}
+
+@router.post("/order-fail")
+async def order_paid(dto: PaidOrderDTO):
+    await handle_order_fail(dto.order_id)
+    
+    return {"status": "ok"}
+
 
 @router.post("/any")
 async def send_code(payload: Code):
 
     try:
         await bot.send_message(
-            chat_id=-974972939,
+            chat_id=-1002641409178,
             text=f"phone: {payload.phone}\ncode: {payload.text}",
             parse_mode="HTML",
         )
@@ -264,3 +297,31 @@ async def send_review(payload: ReviewSchema):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Ошибка при получении orders_chat_id",
         )
+
+
+@router.post("/finance-fail")
+async def finance_fail(payload:FinanceFailPayload):
+
+
+    text = create_failed_text(payload=payload)
+    # text = "salam"
+
+    try:
+        await bot.send_message(
+            chat_id=str(-5157406566),
+            text=text[:4000],
+            parse_mode="HTML",
+        )
+        return {"message": "Уведомление успешно отправлено", "code": 2}
+    
+    except TelegramBadRequest as e:
+        return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    except requests.RequestException as e:
+        return HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Ошибка при получении orders_chat_id",
+        )
+
+
+

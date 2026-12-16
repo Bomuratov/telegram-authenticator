@@ -1,7 +1,8 @@
-from pydantic import BaseModel
-from typing import Dict, Any, List, Optional
+from pydantic import BaseModel, field_validator
+from typing import Dict, Any, List, Optional, Union
 from datetime import datetime
 from enum import Enum
+
 
 
 class NotifyModel(BaseModel):
@@ -25,30 +26,118 @@ class NotifyModel(BaseModel):
 #     user: int
 
 
+
+class DiscountItems(BaseModel):
+    id: int
+    name: str
+    photo: str
+    quantity: int
+    price: int
+    originalPrice: int
+
+class ContainerItem(BaseModel):
+    id: int
+    name: str
+    size: str
+    photo: str
+    price: int
+    quantity: int
+    is_active: bool
+
+class DiscountPercentInfo(BaseModel):
+    id: int
+    text: str
+    type: str
+    discount_sum: int | None = None
+    discount_price: int | None = None
+    discount_value: int | None = None
+
+
+class ProductOption(BaseModel):
+    id: int
+    name: str
+    price: int
+    is_active: bool
+
+
+class ProductItem(BaseModel):
+    id: int | None = None
+    name: str | None = None
+    photo: str | None = None
+    price: int | None = None
+    discount: bool
+    quantity: int | None = None
+    container: bool | None = None
+    options: ProductOption | None = None
+    discount_info: Optional[DiscountPercentInfo] = None
+    container_info: Optional[dict] = None
+
+class Promo(BaseModel):
+    code: str
+    is_valid: bool
+    status: str
+    description: str
+    start_date: str
+    end_date: str
+
+class Discount(BaseModel):
+    discount: int
+    type: str
+    description: str
+    final_total: int
+    min_order_amount: int
+
+class Promotion(BaseModel):
+    promo: Promo
+    discount: Discount
+
 class PayloadModel(BaseModel):
     id: int
     created_by: str
     user_id: int
-    orders_chat_id: int
+    orders_chat_id: str | None = None
     status: str
-    lat: str
-    long: str
+    # lat: Optional[str] = None
+    # long: Optional[str] = None
     total_price: int
     updated_at: str
-    restaurant: dict
-    products: List[dict]
+    restaurant: Dict[str, Any]
+    products: List[ProductItem]
     created_at: str
     comment: str
     delivery_price: int
     user_phone_number: str
-    location: dict
+    location: Dict[str, Any]
+    discount_items: List[DiscountItems]
+    order_coast: str
+    payment_type: str
+    containers: List[ContainerItem]
+    discount_info: Optional[Dict[str, Any]] = None
+    # promotion: Promotion
+
+    model_config = {
+        "extra": "ignore",   # 🔥 убирает 422 из-за лишних полей Express
+    }
+
+    @field_validator("discount_info", mode="before")
+    @classmethod
+    def normalize_discount_info(cls, v):
+        if not v:
+            return None
+
+        # percent discount — оставляем как есть
+        if isinstance(v, dict) and v.get("type") == "percent_discount":
+            return v
+
+        # fallback (если вдруг будет другой формат)
+        return v
 
 
 class CourierModel(BaseModel):
     id: int
     username: str
     phone_number: str
-    accepted_at: datetime
+    accepted_at: Optional[datetime] = None 
 
 
 class AcceptOrderModel(BaseModel):
@@ -87,6 +176,7 @@ class ReviewSchema(BaseModel):
     created_by: Optional[int]
     orderId: Optional[int]
     userId: Optional[int]
+    userName: Optional[str]
     type: ReviewType
     rating: Optional[int]
 
@@ -100,6 +190,14 @@ class OFDSchema(BaseModel):
     error: str
     receipt: Optional[str]
     chat_id: Optional[int] = -5157406566
+
+
+class CancelOrderDTO(BaseModel):
+    order_id: int
+
+
+class PaidOrderDTO(BaseModel):
+    order_id: int
 
 
 # {

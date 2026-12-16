@@ -3,18 +3,20 @@ from aiogram.filters import Command
 from config import settings
 from .order_callback import bot_router
 from .handlers.reviews import review_router
-
+from bot.handlers.courier.pay_callback import pay_router
 
 bot = Bot(token=f"{settings.bot.token}")
 dp = Dispatcher()
 dp.include_router(bot_router)
 dp.include_router(review_router)
+dp.include_router(pay_router)
+
 
 
 @dp.message(Command("myid"))
 async def send_message(message: types.Message):
     return await bot.send_message(
-        chat_id=message.chat.id, text=f"Твой айди {message.chat.id}"
+        chat_id=message.chat.id, text=f"ID группы: {message.chat.id}"
     )
 
 
@@ -28,7 +30,6 @@ async def send_message(message: types.Message):
 @dp.message(Command("start"))
 async def send_message(message: types.Message):
     phone_id = message.text[7:]
-    print(phone_id)
     if not phone_id:
 
         return await bot.send_message(
@@ -49,3 +50,4 @@ async def send_message(message: types.Message):
         text=f"Ваш код верификации <code><b>{code}</b></code> не сообщите его никому. \nДанный код действителен в течении 15 минут",
         parse_mode="HTML",
     )
+

@@ -8,7 +8,7 @@ import pytz
 review_router = Router()
 
 tashkent_tz = pytz.timezone("Asia/Tashkent")
-now = datetime.now(tashkent_tz).strftime("%d.%m %H:%M")
+
 
 
 @review_router.callback_query(F.data.startswith("review:"))
