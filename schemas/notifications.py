@@ -4,7 +4,6 @@ from datetime import datetime
 from enum import Enum
 
 
-
 class NotifyModel(BaseModel):
     restaurant_id: int
     body: Dict[str, Any]
@@ -26,7 +25,6 @@ class NotifyModel(BaseModel):
 #     user: int
 
 
-
 class DiscountItems(BaseModel):
     id: int
     name: str
@@ -34,6 +32,7 @@ class DiscountItems(BaseModel):
     quantity: int
     price: int
     originalPrice: int
+
 
 class ContainerItem(BaseModel):
     id: int
@@ -43,6 +42,7 @@ class ContainerItem(BaseModel):
     price: int
     quantity: int
     is_active: bool
+
 
 class DiscountPercentInfo(BaseModel):
     id: int
@@ -72,6 +72,7 @@ class ProductItem(BaseModel):
     discount_info: Optional[DiscountPercentInfo] = None
     container_info: Optional[dict] = None
 
+
 class Promo(BaseModel):
     code: str
     is_valid: bool
@@ -80,6 +81,7 @@ class Promo(BaseModel):
     start_date: str
     end_date: str
 
+
 class Discount(BaseModel):
     discount: int
     type: str
@@ -87,9 +89,11 @@ class Discount(BaseModel):
     final_total: int
     min_order_amount: int
 
+
 class Promotion(BaseModel):
     promo: Promo
     discount: Discount
+
 
 class PayloadModel(BaseModel):
     id: int
@@ -116,7 +120,7 @@ class PayloadModel(BaseModel):
     # promotion: Promotion
 
     model_config = {
-        "extra": "ignore",   # 🔥 убирает 422 из-за лишних полей Express
+        "extra": "ignore",  # 🔥 убирает 422 из-за лишних полей Express
     }
 
     @field_validator("discount_info", mode="before")
@@ -137,7 +141,7 @@ class CourierModel(BaseModel):
     id: int
     username: str
     phone_number: str
-    accepted_at: Optional[datetime] = None 
+    accepted_at: Optional[datetime] = None
 
 
 class AcceptOrderModel(BaseModel):
@@ -184,6 +188,10 @@ class ReviewSchema(BaseModel):
     comment: Optional[str] = None
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
+    courierName: str | None = None
+    orderCreatedAt: datetime | None = None
+    orderTotal: int | None = None
+    vendor: str | None = None
 
 
 class OFDSchema(BaseModel):
